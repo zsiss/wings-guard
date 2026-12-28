@@ -27,9 +27,10 @@ class Program(unittest.TestCase):
         path = f'/tmp/{os.getpid()}/xmrig'
         os.makedirs(os.path.dirname(path))
         self.addCleanup(os.rmdir, os.path.dirname(path))
-        subprocess.run(['cp', '/bin/sleep', path], check=True)
-        program = self.start([path, '60'])
-        time.sleep(0.3)
+        subprocess.run(['cp', '-L', '/bin/sh', path], check=True)
+        program = self.start([path, '-c', 'echo ready; read line'], stdin=subprocess.PIPE)
+        self.addCleanup(program.stdin.close)
+        self.assertEqual(program.stdout.readline(), b'ready\n')
         os.unlink(path)
         found = processes.scan_program(RULES, program.pid, {})
         self.assertEqual([(item['category'], item['level']) for item in found], [('mining', 'certain')])
@@ -39,8 +40,9 @@ class Program(unittest.TestCase):
         self.assertEqual(processes.known_program({'node', 'python3.12'}, 'x'), [])
 
     def test_name_given_by_the_program_itself_is_not_used(self):
-        program = self.start(['xmrig', '60'], executable='/bin/sleep')
-        time.sleep(0.2)
+        program = self.start(['xmrig', '-c', 'echo ready; read line'], executable='/bin/sh', stdin=subprocess.PIPE)
+        self.addCleanup(program.stdin.close)
+        self.assertEqual(program.stdout.readline(), b'ready\n')
         self.assertEqual(processes.scan_program(RULES, program.pid, {}), [])
 
     def test_command_and_variables(self):
