@@ -1,0 +1,43 @@
+[Unit]
+Description=Wings Guard, stops abuse on this Wings node
+Documentation=https://github.com/zsiss/wings-guard
+After=network-online.target docker.service wings.service
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/local/bin/wings-guard run
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=5
+StateDirectory=wings-guard
+StateDirectoryMode=0700
+UMask=0077
+Nice=10
+CPUQuota=80%
+MemoryHigh=900M
+MemoryMax=1500M
+OOMPolicy=continue
+TasksMax=128
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_SYS_PTRACE CAP_DAC_READ_SEARCH CAP_DAC_OVERRIDE
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

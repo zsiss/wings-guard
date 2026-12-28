@@ -1,0 +1,11 @@
+{
+  "enforce": false,
+  "panel": {
+    "url": "",
+    "key": ""
+  },
+  "discord": {
+    "webhook": "",
+    "bot_token": ""
+  }
+}
